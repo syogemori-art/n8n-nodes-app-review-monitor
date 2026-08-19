@@ -28,10 +28,8 @@ export const appSelectionFields: INodeProperties[] = [
 		},
 		default: [],
 		placeholder: 'jp.naver.line.android',
-		// The linter uppercases a bare "id", which would corrupt the example URL below.
-		// eslint-disable-next-line n8n-nodes-base/node-param-description-miscased-id
 		description:
-			'Google Play apps to fetch. Each entry is either a package name (jp.naver.line.android) or a full store URL (https://play.google.com/store/apps/details?id=jp.naver.line.android).',
+			'Google Play apps to fetch. Each entry is either a package name (jp.naver.line.android) or a full Google Play store URL that contains such a package name.',
 	},
 	{
 		displayName: 'Country',

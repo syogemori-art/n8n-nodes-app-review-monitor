@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-app-review-monitor",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n node to fetch and monitor App Store and Google Play reviews in one normalized stream, powered by the App Review Monitor Actor on Apify",
 	"license": "MIT",
 	"homepage": "https://github.com/syogemori-art/n8n-nodes-app-review-monitor",
