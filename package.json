@@ -1,0 +1,64 @@
+{
+	"name": "n8n-nodes-app-review-monitor",
+	"version": "0.1.0",
+	"description": "n8n node to fetch and monitor App Store and Google Play reviews in one normalized stream, powered by the App Review Monitor Actor on Apify",
+	"license": "MIT",
+	"homepage": "https://github.com/syogemori-art/n8n-nodes-app-review-monitor",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"app-store",
+		"google-play",
+		"app-reviews",
+		"review-monitoring",
+		"apify"
+	],
+	"author": {
+		"name": "syogemori-art",
+		"email": "syogemori-art@users.noreply.github.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/syogemori-art/n8n-nodes-app-review-monitor.git"
+	},
+	"bugs": {
+		"url": "https://github.com/syogemori-art/n8n-nodes-app-review-monitor/issues"
+	},
+	"engines": {
+		"node": ">=20.19"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "npm run build && node --test \"test/*.test.js\"",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/AppReviewMonitorApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/AppReviewMonitor/AppReviewMonitor.node.js",
+			"dist/nodes/AppReviewMonitor/AppReviewMonitorTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^0.44.2",
+		"@types/node": "^22.10.0",
+		"eslint": "^9.32.0",
+		"prettier": "^3.6.2",
+		"typescript": "^5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

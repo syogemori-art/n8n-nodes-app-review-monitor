@@ -1,0 +1,28 @@
+{
+	"node": "n8n-nodes-app-review-monitor.appReviewMonitor",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Analytics", "Data & Storage"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/syogemori-art/n8n-nodes-app-review-monitor?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/syogemori-art/n8n-nodes-app-review-monitor?tab=readme-ov-file"
+			}
+		]
+	},
+	"alias": [
+		"App Store",
+		"Google Play",
+		"App Reviews",
+		"Reviews",
+		"Ratings",
+		"ASO",
+		"Review Monitoring",
+		"Apify"
+	]
+}
