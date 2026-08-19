@@ -33,4 +33,6 @@ jobs:
         run: npm run build
 
       - name: Run tests
-        run: node --test "test/*.test.js"
+        # The second build mirrors what `n8n-node release` does before it
+        # packs. A build that only emits on a cold dist/ fails here, not on npm.
+        run: npm run build && node --test "test/*.test.js"
