@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+Maintenance release. No functional changes — republished so the package metadata carries the
+maintainer's current npm account email.
+
 ## 0.1.0
 
 First release.
