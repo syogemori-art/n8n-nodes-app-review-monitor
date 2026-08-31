@@ -5,23 +5,36 @@
 # anyone verify that the package on npm was built from this repository and
 # this commit.
 #
-# ─── ONE-TIME SETUP ──────────────────────────────────────────────────────────
+# ─── HOW THIS AUTHENTICATES: TRUSTED PUBLISHING (OIDC), NO SECRET ────────────
 #
-# 1. On npmjs.com: profile menu → Access Tokens → Generate New Token →
-#    Granular Access Token. Give it "Read and write" packages permission
-#    (the package does not exist yet, so scope it to "All packages").
-# 2. On GitHub: this repository → Settings → Secrets and variables → Actions →
-#    New repository secret. Name: NPM_TOKEN. Value: the token.
+# 2026-08-31: switched off NPM_TOKEN. Publishes had been failing with
+#   npm error 404 Not Found - PUT https://registry.npmjs.org/<pkg>
+#   ("could not be found or you do not have permission to access it")
+# while the same run printed npm's own warning:
+#   "npm tokens that bypass 2FA are being restricted for account changes and
+#    direct publishing."
+# npm restricted bypass-2FA granular access tokens on 2026-07-31 and is
+# removing their direct-publish capability. The supported replacement is
+# Trusted Publishing: GitHub mints a short-lived OIDC token for this exact
+# workflow run, npm exchanges it for a credential that dies with the run.
+# Nothing long-lived is stored anywhere.
+#
+# ─── ONE-TIME SETUP ON npmjs.com ─────────────────────────────────────────────
+#
+#   npmjs.com → this package → Settings → Trusted Publishers → GitHub Actions
+#     Organization or user: syogemori-art
+#     Repository:           n8n-nodes-app-review-monitor
+#     Workflow filename:    publish.yml
+#     Environment:          (leave empty)
+#
+# After that, delete the now-unused NPM_TOKEN repository secret
+# (Settings → Secrets and variables → Actions).
 #
 # ─── PUBLISHING ──────────────────────────────────────────────────────────────
 #
-# Either push a version tag (`git tag 0.1.0 && git push origin 0.1.0`), or open
+# Either push a version tag (`git tag 0.1.4 && git push origin 0.1.4`), or open
 # the Actions tab, pick "Publish" and press "Run workflow". Both publish the
 # version currently written in package.json.
-#
-# After the first publish you can switch to npm Trusted Publishing (no secret
-# at all): npmjs.com → the package → Settings → Trusted Publishers → add this
-# repository with workflow name publish.yml, then delete the NPM_TOKEN secret.
 
 name: Publish
 
@@ -38,7 +51,8 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      # Required to mint an OIDC token for the npm provenance attestation.
+      # Required to mint the OIDC token that Trusted Publishing exchanges for a
+      # publish credential, and that the provenance attestation is signed with.
       id-token: write
       contents: read
 
@@ -51,6 +65,14 @@ jobs:
           node-version: 'lts/*'
           cache: 'npm'
 
+      # Trusted Publishing needs npm >= 11.5.1. The npm bundled with the LTS
+      # runner is usually new enough, but pinning the floor here means a runner
+      # image change cannot silently break publishing.
+      - name: Ensure npm supports trusted publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+
       - name: Install dependencies
         run: npm ci
 
@@ -58,13 +80,8 @@ jobs:
         run: npm run build && node --test "test/*.test.js"
 
       - name: Release
-        # In CI `npm run release` lints, builds and publishes with provenance.
-        # With NPM_TOKEN unset, npm falls back to the OIDC exchange (Trusted
-        # Publishing), so this step works with either setup.
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          fi
-          npm run release
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # No NPM_TOKEN and no .npmrc auth line: npm performs the OIDC exchange
+        # against the Trusted Publisher registered above. If that registration
+        # is missing, this step fails with an authentication error rather than
+        # falling back to a token.
+        run: npm run release
