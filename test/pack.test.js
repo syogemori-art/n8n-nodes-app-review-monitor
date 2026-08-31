@@ -19,7 +19,11 @@ test('the published tarball contains the nodes and the credential', () => {
 		stdio: ['ignore', 'pipe', 'ignore'],
 	});
 
-	const files = JSON.parse(output)[0].files.map((file) => file.path);
+	// npm <= 11 prints an array of results; npm 12 prints an object keyed by
+	// package name. Accept either so a runner image bump cannot fail the build.
+	const parsed = JSON.parse(output);
+	const result = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
+	const files = result.files.map((file) => file.path);
 
 	for (const entry of [...pkg.n8n.nodes, ...pkg.n8n.credentials]) {
 		assert.ok(files.includes(entry), `${entry} would not be published`);
